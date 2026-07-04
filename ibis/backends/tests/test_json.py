@@ -32,6 +32,11 @@ pytestmark = NO_JSON_SUPPORT_MARKS
 @pytest.mark.notimpl(
     ["risingwave"], reason="TODO(Kexiang): order mismatch in array", strict=False
 )
+@pytest.mark.notyet(
+    ["pg_duckdb"],
+    raises=TypeError,
+    reason="DuckDB returns nested JSON arrays and '[NULL]' strings instead of scalars",
+)
 def test_json_getitem_object(json_t):
     expr_fn = lambda t: t.js["a"].name("res")
     expected = frozenset([(1, 2, 3, 4), None, "foo"] + [None] * 3)
@@ -55,6 +60,11 @@ def test_json_getitem_object(json_t):
 )
 @pytest.mark.notimpl(
     ["risingwave"], reason="TODO(Kexiang): order mismatch in array", strict=False
+)
+@pytest.mark.notyet(
+    ["pg_duckdb"],
+    raises=AssertionError,
+    reason="DuckDB returns '[NULL]' strings instead of the expected array element",
 )
 def test_json_getitem_array(json_t):
     expr_fn = lambda t: t.js[1].name("res")
@@ -86,7 +96,7 @@ def test_json_literal(con):
 @pytest.mark.notimpl(["mysql", "singlestoredb", "risingwave"])
 @pytest.mark.notyet(["bigquery", "sqlite"], reason="doesn't support maps")
 @pytest.mark.notyet(
-    ["postgres", "materialize"], reason="only supports map<string, string>"
+    ["postgres", "pg_duckdb", "materialize"], reason="only supports map<string, string>"
 )
 @pytest.mark.notyet(
     ["pyspark", "flink"], reason="should work but doesn't deserialize JSON"

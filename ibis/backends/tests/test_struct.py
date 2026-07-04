@@ -68,7 +68,7 @@ _STRUCT_LITERAL = ibis.struct(
 _NULL_STRUCT_LITERAL = ibis.null().cast("struct<a: int64, b: string, c: float64>")
 
 
-@pytest.mark.notimpl(["postgres", "risingwave"])
+@pytest.mark.notimpl(["postgres", "pg_duckdb", "risingwave"])
 def test_literal(backend, con):
     dtype = _STRUCT_LITERAL.type().to_pandas()
     result = pd.Series([con.execute(_STRUCT_LITERAL)], dtype=dtype)
@@ -77,7 +77,7 @@ def test_literal(backend, con):
     backend.assert_series_equal(result, expected.astype(dtype))
 
 
-@pytest.mark.notimpl(["postgres"])
+@pytest.mark.notimpl(["postgres", "pg_duckdb"])
 @pytest.mark.notyet(["datafusion"], raises=Exception, reason="unsupported syntax")
 @pytest.mark.parametrize("field", ["a", "b", "c"])
 @pytest.mark.notyet(
@@ -91,7 +91,7 @@ def test_null_literal(backend, con, field):
     backend.assert_series_equal(result, expected)
 
 
-@pytest.mark.notimpl(["postgres", "risingwave"])
+@pytest.mark.notimpl(["postgres", "pg_duckdb", "risingwave"])
 def test_struct_column(alltypes, df):
     t = alltypes
     expr = t.select(s=ibis.struct(dict(a=t.string_col, b=1, c=t.bigint_col)))
@@ -103,7 +103,7 @@ def test_struct_column(alltypes, df):
     tm.assert_frame_equal(result, expected)
 
 
-@pytest.mark.notimpl(["postgres", "risingwave"])
+@pytest.mark.notimpl(["postgres", "pg_duckdb", "risingwave"])
 def test_collect_into_struct(alltypes):
     from ibis import _
 
@@ -126,7 +126,9 @@ def test_collect_into_struct(alltypes):
 
 
 @pytest.mark.notimpl(
-    ["postgres"], reason="struct literals not implemented", raises=PsycoPgSyntaxError
+    ["postgres", "pg_duckdb"],
+    reason="struct literals not implemented",
+    raises=PsycoPgSyntaxError,
 )
 @pytest.mark.notimpl(
     ["risingwave"],
@@ -142,7 +144,9 @@ def test_field_access_after_case(con):
 
 
 @pytest.mark.notimpl(
-    ["postgres"], reason="struct literals not implemented", raises=PsycoPgSyntaxError
+    ["postgres", "pg_duckdb"],
+    reason="struct literals not implemented",
+    raises=PsycoPgSyntaxError,
 )
 @pytest.mark.notimpl(["flink"], raises=IbisError, reason="not implemented in ibis")
 @pytest.mark.parametrize(
@@ -228,7 +232,7 @@ def test_keyword_fields(con, nullable):
 
 
 @pytest.mark.notyet(
-    ["postgres"],
+    ["postgres", "pg_duckdb"],
     raises=PsycoPgSyntaxError,
     reason="sqlglot doesn't implement structs for postgres correctly",
 )

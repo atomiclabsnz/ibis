@@ -6,7 +6,11 @@ from pytest import mark, param
 
 import ibis.common.exceptions as com
 from ibis import _, udf
-from ibis.backends.tests.errors import Py4JJavaError, PySparkPythonException
+from ibis.backends.tests.errors import (
+    PsycoPgUndefinedObject,
+    Py4JJavaError,
+    PySparkPythonException,
+)
 from ibis.conftest import IS_SPARK_REMOTE
 
 no_python_udfs = mark.notimpl(
@@ -33,10 +37,16 @@ cloudpickle_version_mismatch = mark.notimpl(
     raises=Py4JJavaError,
     reason="Docker image has Python 3.10, results in `cloudpickle` version mismatch",
 )
+no_pg_duckdb_python_udfs = mark.notyet(
+    ["pg_duckdb"],
+    raises=PsycoPgUndefinedObject,
+    reason="Python UDFs compile to plpython3u, which DuckDB cannot invoke",
+)
 
 
 @no_python_udfs
 @cloudpickle_version_mismatch
+@no_pg_duckdb_python_udfs
 @mark.notyet(["datafusion"], raises=NotImplementedError)
 def test_udf(batting):
     @udf.scalar.python
@@ -71,6 +81,7 @@ def test_udf(batting):
 @mark.notyet(
     ["sqlite"], raises=com.IbisTypeError, reason="sqlite doesn't support map types"
 )
+@no_pg_duckdb_python_udfs
 def test_map_udf(batting):
     @udf.scalar.python
     def num_vowels_map(s: str, include_y: bool = False) -> dict[str, int]:
@@ -100,6 +111,7 @@ def test_map_udf(batting):
 )
 @mark.notyet(["datafusion"], raises=NotImplementedError)
 @mark.notyet(["sqlite"], raises=TypeError, reason="sqlite doesn't support map types")
+@no_pg_duckdb_python_udfs
 def test_map_merge_udf(batting):
     @udf.scalar.python
     def vowels_map(s: str) -> dict[str, int]:
@@ -156,7 +168,7 @@ def add_one_pyarrow(s: int) -> int:  # s is series, int is the element type
 
 @no_python_udfs
 @mark.notyet(
-    ["postgres"],
+    ["postgres", "pg_duckdb"],
     raises=NotImplementedError,
     reason="postgres only supports Python-native UDFs",
 )

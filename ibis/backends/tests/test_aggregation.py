@@ -59,6 +59,7 @@ aggregate_test_params = [
                     "bigquery",
                     "datafusion",
                     "postgres",
+                    "pg_duckdb",
                     "risingwave",
                     "clickhouse",
                     "impala",
@@ -415,6 +416,7 @@ def test_aggregate_grouped(backend, alltypes, df, result_fn, expected_fn):
                         "singlestoredb",
                         "oracle",
                         "postgres",
+                        "pg_duckdb",
                         "pyspark",
                         "risingwave",
                         "sqlite",
@@ -573,7 +575,22 @@ def test_reduction_ops(
     reason="risingwave requires an `order_by` for these aggregations",
 )
 @pytest.mark.parametrize("method", ["first", "last"])
-@pytest.mark.parametrize("filtered", [False, True])
+@pytest.mark.parametrize(
+    "filtered",
+    [
+        param(
+            False,
+            marks=[
+                pytest.mark.notyet(
+                    ["pg_duckdb"],
+                    raises=AssertionError,
+                    reason="first/last resolve to DuckDB aggregates that return NULL rather than the single non-null value",
+                ),
+            ],
+        ),
+        True,
+    ],
+)
 @pytest.mark.parametrize(
     "include_null",
     [
@@ -587,6 +604,7 @@ def test_reduction_ops(
                         "exasol",
                         "flink",
                         "postgres",
+                        "pg_duckdb",
                         "risingwave",
                         "snowflake",
                     ],
@@ -649,12 +667,29 @@ def test_first_last(alltypes, method, filtered, include_null):
 @pytest.mark.parametrize(
     "include_null",
     [
-        param(False, id="exclude-null"),
+        param(
+            False,
+            id="exclude-null",
+            marks=[
+                pytest.mark.notyet(
+                    ["pg_duckdb"],
+                    raises=AssertionError,
+                    reason="first/last resolve to DuckDB aggregates that ignore the requested order and return NULL",
+                ),
+            ],
+        ),
         param(
             True,
             marks=[
                 pytest.mark.notimpl(
-                    ["clickhouse", "exasol", "flink", "postgres", "snowflake"],
+                    [
+                        "clickhouse",
+                        "exasol",
+                        "flink",
+                        "postgres",
+                        "pg_duckdb",
+                        "snowflake",
+                    ],
                     raises=com.UnsupportedOperationError,
                     reason="`include_null=True` is not supported",
                 ),
@@ -777,7 +812,22 @@ def test_argmin_argmax(alltypes, method, filtered, null_result):
     reason="Materialize doesn't have an arbitrary() aggregate function. Consider using ANY_VALUE or custom logic.",
     # Ref: https://materialize.com/docs/sql/functions/#aggregate-functions
 )
-@pytest.mark.parametrize("filtered", [False, True])
+@pytest.mark.parametrize(
+    "filtered",
+    [
+        param(
+            False,
+            marks=[
+                pytest.mark.notyet(
+                    ["pg_duckdb"],
+                    raises=AssertionError,
+                    reason="arbitrary() resolves to a DuckDB aggregate that returns NULL rather than the single non-null value",
+                ),
+            ],
+        ),
+        True,
+    ],
+)
 def test_arbitrary(alltypes, filtered):
     # Arbitrary chooses a non-null arbitrary value. To ensure we can test for
     # _something_ we create a column that is a mix of nulls and a single value
@@ -1064,7 +1114,14 @@ def test_approx_quantile(con, filtered, multi):
                     raises=com.OperationNotDefinedError,
                 ),
                 pytest.mark.notyet(
-                    ["postgres", "duckdb", "snowflake", "risingwave", "exasol"],
+                    [
+                        "postgres",
+                        "pg_duckdb",
+                        "duckdb",
+                        "snowflake",
+                        "risingwave",
+                        "exasol",
+                    ],
                     raises=com.UnsupportedOperationError,
                     reason="backend only implements population correlation coefficient",
                 ),
@@ -1536,7 +1593,15 @@ def test_topk_op(alltypes, df):
                 )
             ],
             id="string_col_filter_top3",
-            marks=pytest.mark.notimpl(["mssql"], raises=PyODBCProgrammingError),
+            marks=[
+                pytest.mark.notimpl(["mssql"], raises=PyODBCProgrammingError),
+                pytest.mark.notyet(
+                    ["pg_duckdb"],
+                    raises=AssertionError,
+                    strict=False,
+                    reason="topk count ties are broken nondeterministically under DuckDB execution, so the semi-join row count varies",
+                ),
+            ],
         )
     ],
 )
@@ -1583,6 +1648,7 @@ def agg_to_ndarray(s: pd.Series) -> np.ndarray:
         "mysql",
         "singlestoredb",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "sqlite",
         "snowflake",
@@ -1639,6 +1705,7 @@ def test_aggregate_list_like(backend, alltypes, df, agg_fn):
         "mysql",
         "singlestoredb",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "sqlite",
         "snowflake",

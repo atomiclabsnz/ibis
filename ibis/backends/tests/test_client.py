@@ -386,6 +386,7 @@ def test_create_temporary_table_from_schema(con_no_data, new_schema):
         "oracle",
         "polars",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "snowflake",
         "sqlite",
@@ -845,6 +846,7 @@ def test_list_catalogs(con):
         "mssql": {"ibis-testing"},
         "oracle": set(),
         "postgres": {"postgres", "ibis_testing"},
+        "pg_duckdb": {"postgres", "ibis_testing"},
         "risingwave": {"dev"},
         "singlestoredb": set(),  # SingleStoreDB doesn't support catalogs
         "snowflake": {"IBIS_TESTING"},
@@ -878,6 +880,7 @@ def test_list_database_contents(con):
         "mysql": {"ibis-testing", "information_schema"},
         "oracle": {"SYS", "IBIS"},
         "postgres": {"public", "information_schema"},
+        "pg_duckdb": {"public", "information_schema"},
         "pyspark": set(),
         "risingwave": {"public", "rw_catalog", "information_schema"},
         "singlestoredb": {"ibis_testing", "information_schema"},
@@ -896,7 +899,9 @@ def test_list_database_contents(con):
 @pytest.mark.notyet(["databricks"], raises=DatabricksServerOperationError)
 @pytest.mark.notyet(["bigquery"], raises=com.UnsupportedBackendType)
 @pytest.mark.notyet(
-    ["postgres"], raises=PsycoPgUndefinedObject, reason="no unsigned int types"
+    ["postgres", "pg_duckdb"],
+    raises=PsycoPgUndefinedObject,
+    reason="no unsigned int types",
 )
 @pytest.mark.notyet(
     ["oracle"], raises=OracleDatabaseError, reason="no unsigned int types"
@@ -1110,6 +1115,7 @@ def test_self_join_memory_table(backend, con, monkeypatch):
                         "mysql",
                         "oracle",
                         "postgres",
+                        "pg_duckdb",
                         "pyspark",
                         "risingwave",
                         "snowflake",
@@ -1143,6 +1149,7 @@ def test_self_join_memory_table(backend, con, monkeypatch):
                         "mysql",
                         "oracle",
                         "postgres",
+                        "pg_duckdb",
                         "pyspark",
                         "risingwave",
                         "snowflake",
@@ -1368,7 +1375,7 @@ def test_repr_mimebundle(alltypes, interactive, expr_type, monkeypatch):
 
 
 @pytest.mark.never(
-    ["postgres", "bigquery", "duckdb"],
+    ["postgres", "pg_duckdb", "bigquery", "duckdb"],
     reason="These backends explicitly do support Geo operations",
 )
 @pytest.mark.parametrize("op", [ops.GeoDistance, ops.GeoAsText, ops.GeoUnaryUnion])
@@ -1489,6 +1496,7 @@ def test_set_backend_url(url, monkeypatch):
         "mysql",
         "polars",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "pyspark",
         "sqlite",

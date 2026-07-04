@@ -22,6 +22,7 @@ UUID_BACKEND_TYPE = {
     "impala": "STRING",
     "mssql": "uniqueidentifier",
     "postgres": "uuid",
+    "pg_duckdb": "uuid",
     "materialize": "uuid",
     "risingwave": "character varying",
     "snowflake": "VARCHAR",

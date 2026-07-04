@@ -15,6 +15,7 @@ from ibis.backends.tests.errors import (
     OracleDatabaseError,
     PsycoPg2InternalError,
     PsycoPgInternalError,
+    PsycoPgProgrammingError,
     PyDruidProgrammingError,
     PyODBCProgrammingError,
 )
@@ -40,6 +41,7 @@ pd = pytest.importorskip("pandas")
                 "duckdb": "VARCHAR",
                 "impala": "STRING",
                 "postgres": "text",
+                "pg_duckdb": "text",
                 "risingwave": "text",
                 "materialize": "text",
                 "flink": "CHAR(6) NOT NULL",
@@ -59,6 +61,7 @@ pd = pytest.importorskip("pandas")
                 "duckdb": "VARCHAR",
                 "impala": "STRING",
                 "postgres": "text",
+                "pg_duckdb": "text",
                 "risingwave": "text",
                 "materialize": "text",
                 "flink": "CHAR(7) NOT NULL",
@@ -90,6 +93,7 @@ pd = pytest.importorskip("pandas")
                 "duckdb": "VARCHAR",
                 "impala": "STRING",
                 "postgres": "text",
+                "pg_duckdb": "text",
                 "risingwave": "text",
                 "materialize": "text",
                 "flink": "CHAR(7) NOT NULL",
@@ -211,6 +215,11 @@ def uses_java_re(t):
                 ),
                 pytest.mark.xfail_version(
                     athena=["sqlglot>=26.29,<26.33.0"], raises=AssertionError
+                ),
+                pytest.mark.notyet(
+                    ["pg_duckdb"],
+                    raises=AssertionError,
+                    reason="DuckDB gives `~` higher precedence than `||`, so the postgres-compiled `'a' || col || 'a' ~ '\\\\d+'` is parsed differently and returns wrong results",
                 ),
             ],
         ),
@@ -833,6 +842,7 @@ def test_substr_with_null_values(backend, alltypes, df):
         "druid",
         "oracle",
         "databricks",
+        "pg_duckdb",
     ],
     raises=com.OperationNotDefinedError,
 )
@@ -978,6 +988,11 @@ def test_multiple_subs(con):
     ["risingwave"],
     raises=PsycoPg2InternalError,
     reason="Risingwave doesn't have levenshtein() function - backend limitation",
+)
+@pytest.mark.notyet(
+    ["pg_duckdb"],
+    raises=PsycoPgProgrammingError,
+    reason="pg_duckdb doesn't have the levenshtein() function - backend limitation",
 )
 @pytest.mark.parametrize(
     "right", ["sitting", ibis.literal("sitting")], ids=["python", "ibis"]
@@ -1320,6 +1335,7 @@ def string_temp_table(backend, con):
                         "mysql",
                         "singlestoredb",
                         "postgres",
+                        "pg_duckdb",
                         "risingwave",
                     ],
                     raises=AssertionError,

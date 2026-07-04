@@ -17,6 +17,7 @@ import ibis.common.exceptions as com
         "oracle",
         "polars",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "pyspark",
         "snowflake",

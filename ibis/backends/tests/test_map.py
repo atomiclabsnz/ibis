@@ -21,7 +21,7 @@ pa = pytest.importorskip("pyarrow")
 pytestmark = NO_MAP_SUPPORT_MARKS
 
 mark_notyet_postgres = pytest.mark.notyet(
-    "postgres", reason="only supports string -> string"
+    ["postgres", "pg_duckdb"], reason="only supports string -> string"
 )
 
 mark_notyet_snowflake = pytest.mark.notyet(

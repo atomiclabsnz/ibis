@@ -248,7 +248,7 @@ builtin_array = toolz.compose(
 
 @builtin_array
 @pytest.mark.notyet(
-    ["clickhouse", "postgres"],
+    ["clickhouse", "postgres", "pg_duckdb"],
     reason="backend does not support nullable nested types",
     raises=AssertionError,
 )
@@ -1095,7 +1095,7 @@ def test_array_intersect(con, data):
 
 
 @builtin_array
-@pytest.mark.notimpl(["postgres"], raises=PsycoPgSyntaxError)
+@pytest.mark.notimpl(["postgres", "pg_duckdb"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["materialize"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["risingwave"], raises=PsycoPg2InternalError)
 @pytest.mark.notimpl(
@@ -1119,7 +1119,7 @@ def test_unnest_struct(con):
 
 
 @builtin_array
-@pytest.mark.notimpl(["postgres"], raises=PsycoPgSyntaxError)
+@pytest.mark.notimpl(["postgres", "pg_duckdb"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["materialize"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["risingwave"], raises=PsycoPg2InternalError)
 @pytest.mark.notimpl(
@@ -1154,6 +1154,7 @@ array_zip_notimpl = pytest.mark.notimpl(
         "oracle",
         "polars",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "flink",
         "materialize",
@@ -1217,7 +1218,7 @@ def test_zip_null(con, fn):
 
 
 @builtin_array
-@pytest.mark.notimpl(["postgres"], raises=PsycoPgSyntaxError)
+@pytest.mark.notimpl(["postgres", "pg_duckdb"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["materialize"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["risingwave"], raises=PsycoPg2ProgrammingError)
 @pytest.mark.notimpl(
@@ -1285,7 +1286,7 @@ def flatten_data():
     ["bigquery"], reason="BigQuery doesn't support arrays of arrays", raises=TypeError
 )
 @pytest.mark.notyet(
-    ["postgres", "risingwave"],
+    ["postgres", "pg_duckdb", "risingwave"],
     reason="Postgres doesn't truly support arrays of arrays",
     raises=(
         com.OperationNotDefinedError,
@@ -1692,7 +1693,7 @@ def test_array_literal_with_exprs(con, input, expected):
 
 
 @pytest.mark.notimpl(
-    ["datafusion", "postgres", "polars", "risingwave", "flink"],
+    ["datafusion", "postgres", "pg_duckdb", "polars", "risingwave", "flink"],
     raises=com.OperationNotDefinedError,
 )
 @pytest.mark.notimpl(
@@ -1806,7 +1807,7 @@ def test_table_unnest_column_expr(backend):
 
 @pytest.mark.notimpl(["datafusion", "polars"], raises=com.OperationNotDefinedError)
 @pytest.mark.notimpl(["trino"], raises=TrinoUserError)
-@pytest.mark.notimpl(["postgres"], raises=PsycoPgSyntaxError)
+@pytest.mark.notimpl(["postgres", "pg_duckdb"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["materialize"], raises=PsycoPgSyntaxError)
 @pytest.mark.notimpl(["risingwave"], raises=PsycoPg2ProgrammingError)
 @pytest.mark.notyet(
@@ -1958,7 +1959,7 @@ def test_array_agg_bool(con, data, agg, baseline_func):
 
 @builtin_array
 @pytest.mark.notyet(
-    ["postgres"],
+    ["postgres", "pg_duckdb"],
     raises=PsycoPgInvalidTextRepresentation,
     reason="all dimensions must match in size",
 )

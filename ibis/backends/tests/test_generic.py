@@ -57,6 +57,7 @@ NULL_BACKEND_TYPES = {
     "sqlite": "null",
     "trino": "unknown",
     "postgres": "null",
+    "pg_duckdb": "null",
     "risingwave": "null",
     "materialize": "null",
     "databricks": "void",
@@ -100,6 +101,7 @@ BOOLEAN_BACKEND_TYPE = {
     "trino": "boolean",
     "duckdb": "BOOLEAN",
     "postgres": "boolean",
+    "pg_duckdb": "boolean",
     "risingwave": "boolean",
     "materialize": "boolean",
     "flink": "BOOLEAN NOT NULL",
@@ -211,6 +213,7 @@ def test_isna(backend, alltypes, col, value, filt):
                         "duckdb",
                         "impala",
                         "postgres",
+                        "pg_duckdb",
                         "risingwave",
                         "materialize",
                         "mysql",
@@ -1126,7 +1129,7 @@ def test_interactive(alltypes, monkeypatch):
 
 @pytest.mark.notimpl(["polars", "pyspark"])
 @pytest.mark.notimpl(
-    ["risingwave"],
+    ["risingwave", "pg_duckdb"],
     raises=AssertionError,
     reason='DataFrame.iloc[:, 0] (column name="playerID") are different',
 )
@@ -1790,6 +1793,7 @@ def test_hash(backend, alltypes, dtype):
         "singlestoredb",
         "polars",
         "postgres",
+        "pg_duckdb",
         "pyspark",
         "risingwave",
         "sqlite",
@@ -1822,6 +1826,7 @@ def test_hashbytes(backend, alltypes):
         "oracle",
         "polars",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "trino",
         "athena",
@@ -1880,7 +1885,9 @@ def test_hexdigest(backend, alltypes):
                 pytest.mark.notimpl(["flink"], raises=Py4JJavaError),
                 pytest.mark.notimpl(["druid"], raises=PyDruidProgrammingError),
                 pytest.mark.notimpl(["oracle"], raises=OracleDatabaseError),
-                pytest.mark.notimpl(["postgres"], raises=PsycoPgSyntaxError),
+                pytest.mark.notimpl(
+                    ["postgres", "pg_duckdb"], raises=PsycoPgSyntaxError
+                ),
                 pytest.mark.notimpl(["risingwave"], raises=PsycoPg2InternalError),
                 pytest.mark.notimpl(["materialize"], raises=PsycoPgSyntaxError),
                 pytest.mark.notimpl(["snowflake"], raises=AssertionError),
@@ -1959,6 +1966,7 @@ def test_try_cast(con, from_val, to_type, expected):
         "singlestoredb",
         "oracle",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "sqlite",
     ]
@@ -2003,6 +2011,7 @@ def test_try_cast_null(con, from_val, to_type):
         "singlestoredb",
         "oracle",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "snowflake",
         "sqlite",
@@ -2032,6 +2041,7 @@ def test_try_cast_table(backend, con):
         "singlestoredb",
         "oracle",
         "postgres",
+        "pg_duckdb",
         "risingwave",
         "sqlite",
         "exasol",
@@ -2762,6 +2772,11 @@ def test_named_literal(con, backend):
     ["clickhouse"],
     raises=ArrowTypeError,
     reason="doesn't allow casting Float64 to Decimal(38, 2)",
+)
+@pytest.mark.notyet(
+    ["pg_duckdb"],
+    raises=ArrowTypeError,
+    reason="describe returns decimal aggregates as float via the postgres arrow path",
 )
 @pytest.mark.notimpl(
     ["oracle"], raises=OracleDatabaseError, reason="incorrect code generated"

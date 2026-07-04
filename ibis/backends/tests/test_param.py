@@ -9,7 +9,7 @@ from pytest import param
 import ibis
 import ibis.expr.datatypes as dt
 from ibis import _
-from ibis.backends.tests.errors import OracleDatabaseError
+from ibis.backends.tests.errors import OracleDatabaseError, PsycoPgSyntaxError
 
 np = pytest.importorskip("numpy")
 pd = pytest.importorskip("pandas")
@@ -81,6 +81,11 @@ def test_scalar_param_array(con):
     ["materialize"],
     raises=Exception,
     reason="Materialize doesn't support ROW constructor syntax for struct params",
+)
+@pytest.mark.notyet(
+    ["pg_duckdb"],
+    raises=PsycoPgSyntaxError,
+    reason="STRUCT constructor syntax is not valid PostgreSQL",
 )
 def test_scalar_param_struct(con):
     value = dict(a=1, b="abc", c=3.0)
@@ -203,6 +208,11 @@ def test_scalar_param_date(backend, alltypes, value):
     ["materialize"],
     reason="Nested parameter support not yet implemented for Materialize",
     # See: https://materialize.com/docs/sql/types/
+)
+@pytest.mark.notyet(
+    ["pg_duckdb"],
+    raises=PsycoPgSyntaxError,
+    reason="STRUCT constructor syntax is not valid PostgreSQL",
 )
 def test_scalar_param_nested(con):
     param = ibis.param("struct<x: array<struct<y: array<double>>>>")

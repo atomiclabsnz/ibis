@@ -7,7 +7,11 @@ import pytest
 import ibis
 import ibis.common.exceptions as com
 from ibis import _
-from ibis.backends.tests.errors import Py4JJavaError, SingleStoreDBOperationalError
+from ibis.backends.tests.errors import (
+    PsycoPgUndefinedObject,
+    Py4JJavaError,
+    SingleStoreDBOperationalError,
+)
 
 tm = pytest.importorskip("pandas.testing")
 
@@ -53,6 +57,11 @@ no_udfs = [
         condition=sys.version_info >= (3, 11),
         raises=Py4JJavaError,
         reason="Docker image has Python 3.10, results in `cloudpickle` version mismatch",
+    ),
+    pytest.mark.notyet(
+        ["pg_duckdb"],
+        raises=PsycoPgUndefinedObject,
+        reason="Python UDFs compile to plpython3u, which DuckDB cannot invoke",
     ),
 ]
 

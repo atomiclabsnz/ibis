@@ -437,6 +437,7 @@ def test_timestamp_extract_week_of_year(backend, alltypes, df):
                         "druid",
                         "databricks",
                         "athena",
+                        "pg_duckdb",
                     ],
                     raises=com.UnsupportedOperationError,
                 ),
@@ -1239,7 +1240,15 @@ unit_factors = {"s": 10**9, "ms": 10**6, "us": 10**3, "ns": 1}
     strict=False,
 )
 @pytest.mark.notimpl(
-    ["mysql", "singlestoredb", "postgres", "risingwave", "sqlite", "oracle"],
+    [
+        "mysql",
+        "singlestoredb",
+        "postgres",
+        "risingwave",
+        "sqlite",
+        "oracle",
+        "pg_duckdb",
+    ],
     raises=com.OperationNotDefinedError,
 )
 @pytest.mark.notimpl(["exasol"], raises=com.OperationNotDefinedError)
@@ -1600,6 +1609,7 @@ DATE_BACKEND_TYPES = {
     "impala": "DATE",
     "materialize": "date",
     "postgres": "date",
+    "pg_duckdb": "date",
     "snowflake": "DATE",
     "sqlite": "text",
     "trino": "date",
@@ -1630,6 +1640,7 @@ TIMESTAMP_BACKEND_TYPES = {
     "athena": "timestamp(3)",
     "duckdb": "TIMESTAMP",
     "postgres": "timestamp without time zone",
+    "pg_duckdb": "timestamp without time zone",
     "risingwave": "timestamp without time zone",
     "flink": "TIMESTAMP(6) NOT NULL",
     "databricks": "timestamp",
@@ -1713,6 +1724,7 @@ TIME_BACKEND_TYPES = {
     "athena": "time(3)",
     "duckdb": "TIME",
     "postgres": "time without time zone",
+    "pg_duckdb": "time without time zone",
     "risingwave": "time without time zone",
 }
 
@@ -1802,6 +1814,7 @@ INTERVAL_BACKEND_TYPES = {
     "athena": "interval day to second",
     "duckdb": "INTERVAL",
     "postgres": "interval",
+    "pg_duckdb": "interval",
     "risingwave": "interval",
     "materialize": "interval",
 }
@@ -2153,7 +2166,7 @@ def test_large_timestamp(con):
                     raises=AssertionError,
                 ),
                 pytest.mark.notyet(
-                    ["postgres", "sqlite"],
+                    ["postgres", "sqlite", "pg_duckdb"],
                     reason="doesn't support nanoseconds",
                     raises=AssertionError,
                 ),
@@ -2226,7 +2239,7 @@ def test_timestamp_precision_output(con, ts, scale, unit):
                     reason="time types not yet implemented in ibis for the clickhouse backend",
                 ),
                 pytest.mark.notyet(
-                    ["postgres", "risingwave"],
+                    ["postgres", "risingwave", "pg_duckdb"],
                     reason="postgres doesn't have any easy way to accurately compute the delta in specific units",
                     raises=com.OperationNotDefinedError,
                 ),

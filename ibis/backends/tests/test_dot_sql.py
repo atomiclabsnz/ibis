@@ -229,6 +229,7 @@ dialects = sorted(_get_backend_names())
 # Map backend names to SQLGlot dialect names when they differ
 BACKEND_TO_SQLGLOT_DIALECT = {
     "singlestoredb": "singlestore",
+    "pg_duckdb": "postgres",
 }
 
 

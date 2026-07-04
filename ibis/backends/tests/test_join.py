@@ -180,7 +180,7 @@ def test_semi_join_topk(con, batting, awards_players, func):
 
 @pytest.mark.notimpl(["druid", "exasol", "oracle"])
 @pytest.mark.notimpl(
-    ["postgres", "risingwave", "materialize"],
+    ["postgres", "pg_duckdb", "risingwave", "materialize"],
     condition=vparse(pd.__version__) < vparse("3"),
     raises=com.IbisTypeError,
     reason="postgres can't handle null types columns",
@@ -389,6 +389,7 @@ def test_join_conflicting_columns(backend, con):
         "singlestoredb",
         "oracle",
         "postgres",
+        "pg_duckdb",
         "pyspark",
         "risingwave",
         "snowflake",
