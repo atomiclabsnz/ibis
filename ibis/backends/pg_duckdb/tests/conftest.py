@@ -80,11 +80,26 @@ class TestConf(ServiceBackendTest):
         CSV-backed tables are then loaded with client-side ``COPY FROM STDIN``.
         Streaming the data avoids depending on a server-side ``/data`` volume,
         so the same path works both in CI and against a remote server.
-        """
-        with self.connection._safe_raw_sql(";".join(self.ddl_script)):
-            pass
 
+        ``duckdb.force_execution`` is disabled while loading: with it enabled,
+        pg_duckdb intercepts DDL/``COPY`` on regular heap tables and fails. It
+        is restored afterwards so queries still run in DuckDB.
+
+        The DDL statements are executed one at a time rather than as a single
+        batch: running ``CREATE EXTENSION pg_duckdb`` and ``CREATE TABLE`` in
+        the same transaction lets pg_duckdb's freshly-activated DDL hook
+        intercept the table creation.
+        """
         con = self.connection.con
+        with con.cursor() as cur:
+            cur.execute("SET duckdb.force_execution = false")
+        con.commit()
+
+        for stmt in self.ddl_script:
+            with con.cursor() as cur:
+                cur.execute(stmt)
+            con.commit()
+
         existing_tables = set(self.connection.list_tables())
         for csv_file in self.test_files:
             table_name = csv_file.stem
@@ -100,6 +115,10 @@ class TestConf(ServiceBackendTest):
                 while data := f.read(8192):
                     copy.write(data)
             con.commit()
+
+        with con.cursor() as cur:
+            cur.execute("SET duckdb.force_execution = true")
+        con.commit()
 
     @staticmethod
     def connect(*, tmpdir, worker_id, **kw):  # noqa: ARG004
