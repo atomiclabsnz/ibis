@@ -2607,6 +2607,15 @@ oracle = [
     { name = "pyarrow-hotfix" },
     { name = "rich" },
 ]
+pg-duckdb = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pandas" },
+    { name = "psycopg" },
+    { name = "pyarrow" },
+    { name = "pyarrow-hotfix" },
+    { name = "rich" },
+]
 polars = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -2775,6 +2784,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'mssql'", specifier = ">=1.23.2,<3" },
     { name = "numpy", marker = "extra == 'mysql'", specifier = ">=1.23.2,<3" },
     { name = "numpy", marker = "extra == 'oracle'", specifier = ">=1.23.2,<3" },
+    { name = "numpy", marker = "extra == 'pg-duckdb'", specifier = ">=1.23.2,<3" },
     { name = "numpy", marker = "extra == 'polars'", specifier = ">=1.23.2,<3" },
     { name = "numpy", marker = "extra == 'postgres'", specifier = ">=1.23.2,<3" },
     { name = "numpy", marker = "extra == 'pyspark'", specifier = ">=1.23.2,<3" },
@@ -2802,6 +2812,7 @@ requires-dist = [
     { name = "pandas", marker = "extra == 'mssql'", specifier = ">=1.5.3,<4" },
     { name = "pandas", marker = "extra == 'mysql'", specifier = ">=1.5.3,<4" },
     { name = "pandas", marker = "extra == 'oracle'", specifier = ">=1.5.3,<4" },
+    { name = "pandas", marker = "extra == 'pg-duckdb'", specifier = ">=1.5.3,<4" },
     { name = "pandas", marker = "extra == 'polars'", specifier = ">=1.5.3,<4" },
     { name = "pandas", marker = "extra == 'postgres'", specifier = ">=1.5.3,<4" },
     { name = "pandas", marker = "extra == 'pyspark'", specifier = ">=1.5.3,<4" },
@@ -2816,6 +2827,7 @@ requires-dist = [
     { name = "pins", extras = ["gcs"], marker = "extra == 'examples'", specifier = ">=0.8.3" },
     { name = "polars", marker = "extra == 'polars'", specifier = ">=1" },
     { name = "psycopg", marker = "extra == 'materialize'", specifier = ">=3.2.0" },
+    { name = "psycopg", marker = "extra == 'pg-duckdb'", specifier = ">=3.2.0" },
     { name = "psycopg", marker = "extra == 'postgres'", specifier = ">=3.2.0" },
     { name = "psycopg2", marker = "extra == 'risingwave'", specifier = ">=2.8.4" },
     { name = "pyarrow", marker = "extra == 'athena'", specifier = ">=10.0.1" },
@@ -2832,6 +2844,7 @@ requires-dist = [
     { name = "pyarrow", marker = "extra == 'mssql'", specifier = ">=10.0.1" },
     { name = "pyarrow", marker = "extra == 'mysql'", specifier = ">=10.0.1" },
     { name = "pyarrow", marker = "extra == 'oracle'", specifier = ">=10.0.1" },
+    { name = "pyarrow", marker = "extra == 'pg-duckdb'", specifier = ">=10.0.1" },
     { name = "pyarrow", marker = "extra == 'polars'", specifier = ">=10.0.1" },
     { name = "pyarrow", marker = "extra == 'postgres'", specifier = ">=10.0.1" },
     { name = "pyarrow", marker = "extra == 'pyspark'", specifier = ">=10.0.1" },
@@ -2854,6 +2867,7 @@ requires-dist = [
     { name = "pyarrow-hotfix", marker = "extra == 'mssql'", specifier = ">=0.4" },
     { name = "pyarrow-hotfix", marker = "extra == 'mysql'", specifier = ">=0.4" },
     { name = "pyarrow-hotfix", marker = "extra == 'oracle'", specifier = ">=0.4" },
+    { name = "pyarrow-hotfix", marker = "extra == 'pg-duckdb'", specifier = ">=0.4" },
     { name = "pyarrow-hotfix", marker = "extra == 'polars'", specifier = ">=0.4" },
     { name = "pyarrow-hotfix", marker = "extra == 'postgres'", specifier = ">=0.4" },
     { name = "pyarrow-hotfix", marker = "extra == 'pyspark'", specifier = ">=0.4" },
@@ -2885,6 +2899,7 @@ requires-dist = [
     { name = "rich", marker = "extra == 'mssql'", specifier = ">=12.4.4" },
     { name = "rich", marker = "extra == 'mysql'", specifier = ">=12.4.4" },
     { name = "rich", marker = "extra == 'oracle'", specifier = ">=12.4.4" },
+    { name = "rich", marker = "extra == 'pg-duckdb'", specifier = ">=12.4.4" },
     { name = "rich", marker = "extra == 'polars'", specifier = ">=12.4.4" },
     { name = "rich", marker = "extra == 'postgres'", specifier = ">=12.4.4" },
     { name = "rich", marker = "extra == 'pyspark'", specifier = ">=12.4.4" },
@@ -2902,7 +2917,7 @@ requires-dist = [
     { name = "typing-extensions", specifier = ">=4.3.0" },
     { name = "tzdata", specifier = ">=2022.7" },
 ]
-provides-extras = ["athena", "bigquery", "clickhouse", "databricks", "datafusion", "druid", "duckdb", "exasol", "flink", "impala", "mssql", "mysql", "materialize", "oracle", "polars", "postgres", "pyspark", "singlestoredb", "snowflake", "sqlite", "risingwave", "trino", "visualization", "decompiler", "deltalake", "examples", "geospatial"]
+provides-extras = ["athena", "bigquery", "clickhouse", "databricks", "datafusion", "druid", "duckdb", "exasol", "flink", "impala", "mssql", "mysql", "materialize", "oracle", "pg-duckdb", "polars", "postgres", "pyspark", "singlestoredb", "snowflake", "sqlite", "risingwave", "trino", "visualization", "decompiler", "deltalake", "examples", "geospatial"]
 
 [package.metadata.requires-dev]
 dev = [

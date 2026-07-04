@@ -190,6 +190,14 @@ oracle = [
   "pandas>=1.5.3,<4",
   "rich>=12.4.4",
 ]
+pg_duckdb = [
+  "psycopg>=3.2.0",
+  "pyarrow>=10.0.1",
+  "pyarrow-hotfix>=0.4",
+  "numpy>=1.23.2,<3",
+  "pandas>=1.5.3,<4",
+  "rich>=12.4.4",
+]
 polars = [
   "polars>=1",
   "pyarrow>=10.0.1",
@@ -342,6 +350,7 @@ mssql = "ibis.backends.mssql"
 oracle = "ibis.backends.oracle"
 polars = "ibis.backends.polars"
 postgres = "ibis.backends.postgres"
+pg_duckdb = "ibis.backends.pg_duckdb"
 materialize = "ibis.backends.materialize"
 risingwave = "ibis.backends.risingwave"
 pyspark = "ibis.backends.pyspark"

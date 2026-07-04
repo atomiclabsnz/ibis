@@ -15,6 +15,7 @@ __all__ = [
     "MaterializeCompiler",
     "MySQLCompiler",
     "OracleCompiler",
+    "PgDuckDBCompiler",
     "PostgresCompiler",
     "PySparkCompiler",
     "RisingWaveCompiler",
@@ -37,6 +38,7 @@ from ibis.backends.sql.compilers.materialize import MaterializeCompiler
 from ibis.backends.sql.compilers.mssql import MSSQLCompiler
 from ibis.backends.sql.compilers.mysql import MySQLCompiler
 from ibis.backends.sql.compilers.oracle import OracleCompiler
+from ibis.backends.sql.compilers.pg_duckdb import PgDuckDBCompiler
 from ibis.backends.sql.compilers.postgres import PostgresCompiler
 from ibis.backends.sql.compilers.pyspark import PySparkCompiler
 from ibis.backends.sql.compilers.risingwave import RisingWaveCompiler

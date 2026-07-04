@@ -663,6 +663,47 @@ class MaterializeType(PostgresType):
         return sge.DataType(this="uint8")
 
 
+class PgDuckDBType(PostgresType):
+    """Type mapper for the pg_duckdb Postgres extension.
+
+    pg_duckdb speaks the PostgreSQL wire protocol and accepts PostgreSQL
+    grammar (queries are parsed/planned by Postgres and then handed to DuckDB
+    for execution), so this mapper is a thin extension of :class:`PostgresType`.
+
+    It additionally understands the handful of DuckDB-native type names that can
+    surface during schema introspection (for example when a column is produced
+    by a DuckDB-only function such as ``read_parquet`` or a ``hugeint``
+    expression). PostgreSQL has no 128-bit integer type, so DuckDB's
+    ``hugeint``/``uhugeint`` are mapped to a wide decimal, matching how DuckDB
+    itself represents these values when they cross the Postgres boundary.
+
+    Ref: https://github.com/duckdb/pg_duckdb
+    """
+
+    dialect = "postgres"  # pg_duckdb uses the Postgres wire protocol
+
+    # DuckDB type names that may appear in ``format_type`` output but which
+    # Postgres' own grammar cannot parse.
+    _duckdb_type_strings = FrozenDict(
+        {
+            "hugeint": dt.Decimal(38, 0),
+            "hugeint[]": dt.Array(dt.Decimal(38, 0)),
+            "uhugeint": dt.Decimal(38, 0),
+            "uhugeint[]": dt.Array(dt.Decimal(38, 0)),
+        }
+    )
+
+    @classmethod
+    def from_string(cls, text: str, nullable: bool | None = None) -> dt.DataType:
+        if nullable is None:
+            nullable = cls.default_nullable
+
+        if (dtype := cls._duckdb_type_strings.get(text.lower())) is not None:
+            return dtype.copy(nullable=nullable)
+
+        return super().from_string(text, nullable=nullable)
+
+
 class MySQLType(SqlglotType):
     dialect = "mysql"
     # these are mysql's defaults, see
