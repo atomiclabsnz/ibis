@@ -531,6 +531,7 @@ markers = [
   "oracle: Oracle tests",
   "polars: Polars tests",
   "postgres: PostgreSQL tests",
+  "pg_duckdb: pg_duckdb tests",
   "materialize: Materialize tests",
   "risingwave: RisingWave tests",
   "pyspark: PySpark tests",

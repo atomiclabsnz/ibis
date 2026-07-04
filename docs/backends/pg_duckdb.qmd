@@ -1,0 +1,85 @@
+# pg_duckdb
+
+[https://github.com/duckdb/pg_duckdb](https://github.com/duckdb/pg_duckdb)
+
+![](https://img.shields.io/badge/memtables-fallback-yellow?style=flat-square) ![](https://img.shields.io/badge/inputs-Postgres tables | DuckDB tables | Parquet | Iceberg-blue?style=flat-square) ![](https://img.shields.io/badge/outputs-Postgres tables | CSV | pandas | Parquet | PyArrow-orange?style=flat-square)
+
+[pg_duckdb](https://github.com/duckdb/pg_duckdb) is a PostgreSQL extension that
+embeds the [DuckDB](https://duckdb.org) analytical execution engine into
+PostgreSQL. Queries are parsed and planned by PostgreSQL and then executed by
+DuckDB, giving you DuckDB's columnar performance while keeping the PostgreSQL
+wire protocol and catalog.
+
+Because pg_duckdb speaks PostgreSQL, this backend is a thin layer on top of the
+[PostgreSQL backend](postgresql.qmd). The main difference is that it enables
+`duckdb.force_execution` on connect so that your queries actually run in DuckDB
+rather than the PostgreSQL executor.
+
+## Install
+
+Install Ibis and dependencies for the pg_duckdb backend:
+
+```{.bash}
+pip install 'ibis-framework[pg_duckdb]'
+```
+
+And connect:
+
+```{.python}
+import ibis
+
+con = ibis.pg_duckdb.connect()  # <1>
+```
+
+1. Adjust connection parameters as needed.
+
+## Connect
+
+### `ibis.pg_duckdb.connect`
+
+```python
+con = ibis.pg_duckdb.connect(
+    user="username",
+    password="password",
+    host="hostname",
+    port=5432,
+    database="database",
+    force_execution=True,  # <1>
+)
+```
+
+1. `force_execution` enables `duckdb.force_execution` on the session so queries
+   run in DuckDB. Set to `False` to leave the session default in place, in which
+   case DuckDB is only used for queries that touch DuckDB/Parquet/Iceberg tables.
+
+::: {.callout-note}
+`ibis.pg_duckdb.connect` is a thin wrapper around [`ibis.backends.pg_duckdb.Backend.do_connect`](#ibis.backends.pg_duckdb.Backend.do_connect).
+:::
+
+### Connection Parameters
+
+```{python}
+#| echo: false
+#| output: asis
+from _utils import render_do_connect
+
+render_do_connect("pg_duckdb")
+```
+
+### `ibis.connect` URL format
+
+In addition to `ibis.pg_duckdb.connect`, you can also connect to pg_duckdb by
+passing a properly-formatted connection URL to `ibis.connect`. Because URL
+schemes cannot contain underscores, use the `pgduckdb://` spelling (the
+`pg_duckdb://` form is also accepted):
+
+```python
+con = ibis.connect(f"pgduckdb://{user}:{password}@{host}:{port}/{database}")
+```
+
+```{python}
+#| echo: false
+BACKEND = "pg_duckdb"
+```
+
+{{< include ./_templates/api.qmd >}}

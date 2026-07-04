@@ -85,6 +85,26 @@ services:
     volumes:
       - postgres:/data
 
+  pg_duckdb:
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ibis_testing
+      POSTGRES_USER: postgres
+    image: pgduckdb/pgduckdb:17-main
+    command: ["-c", "duckdb.force_execution=true"]
+    healthcheck:
+      interval: 1s
+      retries: 20
+      test:
+        - CMD
+        - pg_isready
+    ports:
+      - 15432:5432
+    networks:
+      - pg_duckdb
+    volumes:
+      - pg_duckdb:/data
+
   mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
@@ -676,6 +696,7 @@ networks:
   materialize:
   risingwave:
   spark-connect:
+  pg_duckdb:
 
 volumes:
   clickhouse:
@@ -690,3 +711,4 @@ volumes:
   materialize:
   risingwave:
   spark-connect:
+  pg_duckdb:

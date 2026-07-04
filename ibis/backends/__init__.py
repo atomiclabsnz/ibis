@@ -1727,6 +1727,12 @@ def connect(resource: Path | str, /, **kwargs: Any) -> BaseBackend:
         # windows path with drive, treat it as a file
         url = f"file://{url}"
 
+    # URL schemes cannot contain underscores (RFC 3986), so accept the
+    # underscore-free `pgduckdb://` spelling as an alias for the `pg_duckdb`
+    # backend.
+    if url.startswith("pg_duckdb://"):
+        url = url.replace("pg_duckdb://", "pgduckdb://", 1)
+
     parsed = urllib.parse.urlparse(url)
     scheme = parsed.scheme or "file"
 
@@ -1763,6 +1769,10 @@ def connect(resource: Path | str, /, **kwargs: Any) -> BaseBackend:
 
     # Treat `postgres://` and `postgresql://` the same
     scheme = scheme.replace("postgresql", "postgres")
+
+    # `pgduckdb` is the underscore-free URL alias for the `pg_duckdb` backend
+    if scheme == "pgduckdb":
+        scheme = "pg_duckdb"
 
     try:
         backend = getattr(ibis, scheme)
