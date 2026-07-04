@@ -41,6 +41,11 @@ class Backend(PostgresBackend):
 
     name = "pg_duckdb"
     compiler = PgDuckDBCompiler()
+    # PostgreSQL Python UDFs are registered as plpython3u functions, which the
+    # PostgreSQL executor runs. When queries are routed to DuckDB (the point of
+    # this backend), those functions cannot be invoked, so Python UDFs are not
+    # supported here.
+    supports_python_udfs = False
 
     def do_connect(
         self,
